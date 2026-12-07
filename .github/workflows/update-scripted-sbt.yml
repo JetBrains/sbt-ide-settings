@@ -74,12 +74,13 @@ jobs:
           fi
 
   update:
-    name: Update scripted sbt versions, test and push
+    name: Update scripted sbt versions, test and open a pull request
     needs: detect
     if: needs.detect.outputs.update == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      pull-requests: write
     env:
       SBT1: ${{ needs.detect.outputs.sbt1 }}
       SBT2: ${{ needs.detect.outputs.sbt2 }}
@@ -108,6 +109,14 @@ jobs:
       - name: Run scripted tests
         run: sbt +scripted
       - name: Push the branch
+        run: git push origin "HEAD:refs/heads/$BRANCH"
+      # Pull requests opened with GITHUB_TOKEN don't run CI right away.
+      # A maintainer has to select "Approve workflows to run" on the pull request.
+      - name: Open a pull request assigned to the maintainer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          git push origin "HEAD:refs/heads/$BRANCH"
-          echo "Scripted tests passed. [Open a pull request]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$GITHUB_REF_NAME...$BRANCH?expand=1) for \`$BRANCH\`." >> "$GITHUB_STEP_SUMMARY"
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          pr_url=$(gh pr create --base "$GITHUB_REF_NAME" --head "$BRANCH" --assignee vasilmkd --title "$MESSAGE" --body "Scripted tests passed in $run_url.")
+          echo "Scripted tests passed. Opened $pr_url for \`$BRANCH\`." >> "$GITHUB_STEP_SUMMARY"
