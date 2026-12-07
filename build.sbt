@@ -2,7 +2,7 @@ import sbt.Keys.name
 import sbt.url
 
 // Updated automatically by .github/workflows/update-scripted-sbt.yml, which relies on these names
-val ScriptedSbt1Version = "1.13.1"
+val ScriptedSbt1Version = "1.13.2"
 val ScriptedSbt2Version = "2.1.2"
 
 lazy val PublishingSettings: Seq[Def.Setting[?]] = Seq(
