@@ -53,3 +53,7 @@ SettingKey[Seq[String]]("ide-base-packages") := Seq("package1", "package2")
 SettingKey[Boolean]("ide-skip-project") := true
 SettingKey[Option[File]]("ide-output-directory") := Option(file("some/file"))
 ```
+
+## Testing
+
+Run `sbt +scripted` with JDK 17 from the repository root to test all supported sbt versions.
